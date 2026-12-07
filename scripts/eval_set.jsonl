@@ -1,0 +1,49 @@
+{"question": "报销需要谁审批", "expected": "主管"}
+{"question": "一线城市住宿标准是多少", "expected": "600"}
+{"question": "报销申请最晚什么时候提交", "expected": "30 天"}
+{"question": "出差餐补每天多少钱", "expected": "100 元"}
+{"question": "试用期多长", "expected": "14 天"}
+{"question": "知识库支持哪些文件格式", "expected": "PDF"}
+{"question": "数据存储使用什么加密方式", "expected": "AES-256"}
+{"question": "基础版每个席位多少钱", "expected": "30 元"}
+{"question": "API 问答接口限流多少", "expected": "20 次"}
+{"question": "发票抬头有什么要求", "expected": "公司全称"}
+{"question": "年假可以结转到什么时候", "expected": "3 月 31 日"}
+{"question": "年假最多结转几天", "expected": "5 天"}
+{"question": "病假需要什么证明", "expected": "医院证明"}
+{"question": "病假工资怎么算", "expected": "80%"}
+{"question": "事假有工资吗", "expected": "无薪"}
+{"question": "婚假多少天", "expected": "10 天"}
+{"question": "产假多少天", "expected": "158 天"}
+{"question": "陪产假多少天", "expected": "15 天"}
+{"question": "请假超过 3 天谁审批", "expected": "部门负责人"}
+{"question": "病假超过 3 天需要做什么", "expected": "备案"}
+{"question": "密码最少多少位", "expected": "12 位"}
+{"question": "密码多久更换一次", "expected": "90 天"}
+{"question": "必须开启什么认证", "expected": "MFA"}
+{"question": "绝密数据访问需要谁审批", "expected": "信息安全团队"}
+{"question": "可以使用私人 U 盘吗", "expected": "私人 U 盘"}
+{"question": "安全事件多久内报告", "expected": "30 分钟"}
+{"question": "安全事件报告到哪个邮箱", "expected": "security@example.com"}
+{"question": "客户数据可以导出到个人设备吗", "expected": "不得导出"}
+{"question": "数据出境需要什么", "expected": "合规审批"}
+{"question": "安全团队多久启动应急响应", "expected": "2 小时"}
+{"question": "住酒店一晚最多能报多少钱", "expected": "600"}
+{"question": "出差坐高铁超过四小时可以选什么座位", "expected": "一等座"}
+{"question": "员工出差每天吃饭补贴多少", "expected": "100 元"}
+{"question": "电子发票需要什么格式", "expected": "PDF 原件"}
+{"question": "重复报销会有什么后果", "expected": "严重违纪"}
+{"question": "客户招待费用算在餐补里吗", "expected": "不计入"}
+{"question": "年假没休完可以换钱吗", "expected": "不折现"}
+{"question": "出差吃饭需要发票吗", "expected": "无需提供"}
+{"question": "扫描版 PDF 能直接解析吗", "expected": "OCR"}
+{"question": "系统支持私有化部署吗", "expected": "私有化部署"}
+{"question": "按年付费有优惠吗", "expected": "8 折"}
+{"question": "存储空间超出后怎么计费", "expected": "每 GB 每月 5 元"}
+{"question": "API 接入用什么方式鉴权", "expected": "Bearer Token"}
+{"question": "企业版的数据会出内网吗", "expected": "不出企业内网"}
+{"question": "休假申请超过三天找谁批", "expected": "部门负责人"}
+{"question": "病假工资按什么比例发", "expected": "80%"}
+{"question": "密码可以重复用以前用过的吗", "expected": "最近 5 次"}
+{"question": "公司电脑必须装什么安全软件", "expected": "EDR"}
+{"question": "发现钓鱼邮件应该怎么做", "expected": "报告安全团队"}
