@@ -164,9 +164,23 @@ async def test_duplicate_upload_is_idempotent(
     assert len(listed.json()) == 1
 
 
-async def test_cross_tenant_isolation(api) -> None:
+async def test_cross_tenant_isolation(api, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
     _, token_a = await _register_and_login(api)
     kb_id = await _create_kb(api, token_a)
+    upload = await api.http.post(
+        f"/api/v1/kbs/{kb_id}/documents",
+        headers=_auth(token_a),
+        files={"file": ("private.md", b"# private\n\nsecret\n", "text/markdown")},
+    )
+    assert upload.status_code == 201
+    document_id = upload.json()["id"]
+    assert (
+        await api.http.get(
+            f"/api/v1/kbs/{kb_id}/documents/{document_id}", headers=_auth(token_a)
+        )
+    ).status_code == 200
+
     _, token_b = await _register_and_login(api)
 
     assert (
@@ -178,10 +192,27 @@ async def test_cross_tenant_isolation(api) -> None:
         )
     ).status_code == 404
     assert (
+        await api.http.get(
+            f"/api/v1/kbs/{kb_id}/documents/{document_id}", headers=_auth(token_b)
+        )
+    ).status_code == 404
+    assert (
+        await api.http.delete(
+            f"/api/v1/kbs/{kb_id}/documents/{document_id}", headers=_auth(token_b)
+        )
+    ).status_code == 404
+    assert (
         await api.http.post(
             f"/api/v1/kbs/{kb_id}/search",
             headers=_auth(token_b),
             json={"query": "test"},
+        )
+    ).status_code == 404
+    assert (
+        await api.http.post(
+            f"/api/v1/kbs/{kb_id}/chat/stream",
+            headers=_auth(token_b),
+            json={"message": "test"},
         )
     ).status_code == 404
     assert (

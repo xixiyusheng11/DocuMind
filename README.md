@@ -225,9 +225,11 @@ scripts/         # 演示数据脚本与示例文档
 # 单元测试（不需要数据库与 API Key）
 .venv/Scripts/python.exe -m pytest -q
 
-# 集成测试（需要可用的 PostgreSQL + Redis）
+# 集成测试（需要可用的 PostgreSQL 测试库）
 RUN_INTEGRATION=1 .venv/Scripts/python.exe -m pytest -q
 ```
+
+集成测试使用真实 PostgreSQL 测试库，但 Redis、外部 Embedding/Chat 由 Fake 或依赖覆盖，不依赖真实外部服务。
 
 共 36 个测试。集成测试覆盖：注册/登录 → 建库 → 上传 → 幂等去重 → Fake Embedding 入库 → 检索 → SSE 问答 → 会话落库，以及跨租户隔离、登录错误提示和无上下文拒答，全程不依赖外部 API。
 
