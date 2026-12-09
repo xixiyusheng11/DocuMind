@@ -22,7 +22,7 @@ async def create_kb(session: AsyncSession, owner_id: UUID, payload: KBCreate) ->
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
-        raise ConflictError("A knowledge base with this name already exists") from exc
+        raise ConflictError("同名知识库已存在") from exc
     await session.refresh(kb)
     return kb
 
@@ -40,7 +40,7 @@ async def get_owned_kb(session: AsyncSession, kb_id: UUID, owner_id: UUID) -> Kn
     kb = await session.get(KnowledgeBase, kb_id)
     # Return 404 rather than 403 so we do not leak the existence of other tenants' resources.
     if kb is None or kb.owner_id != owner_id:
-        raise NotFoundError("Knowledge base not found")
+        raise NotFoundError("知识库不存在")
     return kb
 
 
@@ -54,7 +54,7 @@ async def update_kb(
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
-        raise ConflictError("A knowledge base with this name already exists") from exc
+        raise ConflictError("同名知识库已存在") from exc
     await session.refresh(kb)
     return kb
 

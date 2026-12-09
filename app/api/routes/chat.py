@@ -13,12 +13,12 @@ from app.schemas.chat import ChatRequest
 from app.services import chat as chat_service
 from app.services import kb as kb_service
 
-router = APIRouter(prefix="/kbs/{kb_id}/chat", tags=["chat"])
+router = APIRouter(prefix="/kbs/{kb_id}/chat", tags=["问答"])
 
 _chat_rate_limit = rate_limiter("chat", settings.chat_rate_limit_per_minute, 60)
 
 
-@router.post("/stream")
+@router.post("/stream", summary="流式问答（SSE）")
 async def stream_chat(
     kb_id: UUID,
     payload: ChatRequest,

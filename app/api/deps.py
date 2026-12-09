@@ -52,7 +52,7 @@ def rate_limiter(scope: str, limit: int, window_seconds: int):
             return
         if not allowed:
             RATE_LIMITED.labels(scope=scope).inc()
-            raise RateLimitError("Too many requests, please slow down")
+            raise RateLimitError("请求过于频繁，请稍后再试")
 
     return dependency
 
@@ -62,22 +62,22 @@ async def get_current_user(
     session: AsyncSession = Depends(get_session),
 ) -> User:
     if credentials is None:
-        raise UnauthorizedError("Not authenticated")
+        raise UnauthorizedError("未登录")
 
     try:
         payload = decode_token(credentials.credentials)
     except jwt.PyJWTError as exc:
-        raise UnauthorizedError("Invalid or expired token") from exc
+        raise UnauthorizedError("Token 无效或已过期") from exc
 
     if payload.get("type") != "access":
-        raise UnauthorizedError("Invalid token type")
+        raise UnauthorizedError("Token 类型无效")
 
     try:
         user_id = UUID(payload["sub"])
     except (KeyError, TypeError, ValueError) as exc:
-        raise UnauthorizedError("Invalid token subject") from exc
+        raise UnauthorizedError("Token 主体无效") from exc
 
     user = await session.get(User, user_id)
     if user is None or not user.is_active:
-        raise UnauthorizedError("User not found or inactive")
+        raise UnauthorizedError("用户不存在或已停用")
     return user

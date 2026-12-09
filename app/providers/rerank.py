@@ -29,7 +29,7 @@ class SiliconFlowReranker:
         self, query: str, documents: list[str], top_n: int
     ) -> list[tuple[int, float]]:
         if not settings.embedding_api_key:
-            raise RuntimeError("EMBEDDING_API_KEY is not configured")
+            raise RuntimeError("未配置 EMBEDDING_API_KEY")
         if not documents:
             return []
 

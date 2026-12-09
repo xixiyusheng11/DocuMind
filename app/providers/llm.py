@@ -22,7 +22,7 @@ class DeepSeekChatProvider:
 
     async def stream_chat(self, messages: list[dict]) -> AsyncIterator[dict]:
         if not settings.deepseek_api_key:
-            raise RuntimeError("DEEPSEEK_API_KEY is not configured")
+            raise RuntimeError("未配置 DEEPSEEK_API_KEY")
 
         payload = {
             "model": settings.deepseek_chat_model,
@@ -41,7 +41,7 @@ class DeepSeekChatProvider:
             if response.status_code >= 400:
                 body = await response.aread()
                 raise RuntimeError(
-                    f"Chat API error {response.status_code}: {body[:500]!r}"
+                    f"对话接口错误 {response.status_code}: {body[:500]!r}"
                 )
 
             async for line in response.aiter_lines():

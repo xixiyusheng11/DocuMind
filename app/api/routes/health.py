@@ -5,15 +5,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
 
-router = APIRouter(tags=["health"])
+router = APIRouter(tags=["健康检查"])
 
 
-@router.get("/healthz")
+@router.get("/healthz", summary="存活检查")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.get("/readyz")
+@router.get("/readyz", summary="就绪检查")
 async def readyz(
     request: Request,
     session: AsyncSession = Depends(get_session),

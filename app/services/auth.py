@@ -12,7 +12,7 @@ async def register_user(session: AsyncSession, payload: RegisterRequest) -> User
     email = payload.email.strip().lower()
     existing = await session.scalar(select(User).where(User.email == email))
     if existing is not None:
-        raise ConflictError("Email is already registered")
+        raise ConflictError("该邮箱已注册")
 
     user = User(email=email, hashed_password=hash_password(payload.password))
     session.add(user)
@@ -20,7 +20,7 @@ async def register_user(session: AsyncSession, payload: RegisterRequest) -> User
         await session.commit()
     except IntegrityError as exc:  # concurrent registration race
         await session.rollback()
-        raise ConflictError("Email is already registered") from exc
+        raise ConflictError("该邮箱已注册") from exc
     await session.refresh(user)
     return user
 

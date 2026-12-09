@@ -12,14 +12,14 @@ from app.schemas.search import SearchHitOut, SearchRequest
 from app.services import kb as kb_service
 from app.services.retrieval import retrieve
 
-router = APIRouter(prefix="/kbs/{kb_id}/search", tags=["search"])
+router = APIRouter(prefix="/kbs/{kb_id}/search", tags=["检索"])
 
 _search_rate_limit = rate_limiter(
     "search", settings.search_rate_limit_per_minute, 60
 )
 
 
-@router.post("", response_model=list[SearchHitOut])
+@router.post("", response_model=list[SearchHitOut], summary="混合检索")
 async def search_knowledge_base(
     kb_id: UUID,
     payload: SearchRequest,

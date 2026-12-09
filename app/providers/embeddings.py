@@ -34,7 +34,7 @@ class SiliconFlowEmbeddingProvider:
         if not texts:
             return []
         if not settings.embedding_api_key:
-            raise RuntimeError("EMBEDDING_API_KEY is not configured")
+            raise RuntimeError("未配置 EMBEDDING_API_KEY")
 
         vectors: list[list[float]] = []
         batch_size = settings.embedding_batch_size
@@ -45,8 +45,8 @@ class SiliconFlowEmbeddingProvider:
                 vector = item["embedding"]
                 if len(vector) != settings.embedding_dim:
                     raise ValueError(
-                        f"Embedding dimension mismatch: expected {settings.embedding_dim}, "
-                        f"got {len(vector)} (check EMBEDDING_MODEL / EMBEDDING_DIM)"
+                        f"向量维度不匹配：期望 {settings.embedding_dim}，"
+                        f"实际 {len(vector)}（请检查 EMBEDDING_MODEL / EMBEDDING_DIM）"
                     )
                 vectors.append(vector)
         return vectors
@@ -65,7 +65,7 @@ class SiliconFlowEmbeddingProvider:
             else:
                 if response.status_code < 400:
                     return response.json()["data"]
-                message = f"Embedding API error {response.status_code}: {response.text[:300]}"
+                message = f"向量化接口错误 {response.status_code}: {response.text[:300]}"
                 if response.status_code != 429 and response.status_code < 500:
                     raise RuntimeError(message)
                 last_error = RuntimeError(message)
@@ -74,7 +74,7 @@ class SiliconFlowEmbeddingProvider:
                 await asyncio.sleep(delay)
                 delay *= 2
 
-        raise RuntimeError(f"Embedding API failed after retries: {last_error}") from last_error
+        raise RuntimeError(f"向量化接口重试后仍失败：{last_error}") from last_error
 
     async def aclose(self) -> None:
         await self._client.aclose()

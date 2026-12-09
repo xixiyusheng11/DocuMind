@@ -13,14 +13,19 @@ from app.schemas.document import DocumentOut
 from app.services import documents as documents_service
 from app.services import kb as kb_service
 
-router = APIRouter(prefix="/kbs/{kb_id}/documents", tags=["documents"])
+router = APIRouter(prefix="/kbs/{kb_id}/documents", tags=["文档"])
 
 _upload_rate_limit = rate_limiter(
     "upload", settings.upload_rate_limit_per_hour, 3600
 )
 
 
-@router.post("", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=DocumentOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="上传文档",
+)
 async def upload_document(
     kb_id: UUID,
     response: Response,
@@ -39,9 +44,9 @@ async def upload_document(
     if document.status == DocumentStatus.PENDING:
         if arq is None:
             await documents_service.mark_failed(
-                session, document, "Ingestion queue unavailable"
+                session, document, "入库队列不可用"
             )
-            raise ServiceUnavailableError("Ingestion queue is unavailable")
+            raise ServiceUnavailableError("入库队列不可用")
         try:
             await arq.enqueue_job(
                 "ingest_document",
@@ -50,14 +55,14 @@ async def upload_document(
             )
         except Exception as exc:
             await documents_service.mark_failed(
-                session, document, "Failed to enqueue ingestion job"
+                session, document, "入库任务投递失败"
             )
-            raise ServiceUnavailableError("Failed to enqueue ingestion job") from exc
+            raise ServiceUnavailableError("入库任务投递失败") from exc
 
     return document
 
 
-@router.get("", response_model=list[DocumentOut])
+@router.get("", response_model=list[DocumentOut], summary="文档列表")
 async def list_documents(
     kb_id: UUID,
     current_user: User = Depends(get_current_user),
@@ -67,7 +72,7 @@ async def list_documents(
     return list(await documents_service.list_documents(session, kb_id))
 
 
-@router.get("/{document_id}", response_model=DocumentOut)
+@router.get("/{document_id}", response_model=DocumentOut, summary="文档详情")
 async def get_document(
     kb_id: UUID,
     document_id: UUID,
@@ -78,7 +83,11 @@ async def get_document(
     return await documents_service.get_document(session, kb_id, document_id)
 
 
-@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="删除文档",
+)
 async def delete_document(
     kb_id: UUID,
     document_id: UUID,

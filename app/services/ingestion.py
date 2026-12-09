@@ -77,7 +77,7 @@ async def _extract_and_split(document: Document) -> list[str]:
     text = await asyncio.to_thread(extract_text, Path(document.storage_path))
     chunks = split_text(text, settings.chunk_size, settings.chunk_overlap)
     if not chunks:
-        raise ValueError("No extractable text found in document")
+        raise ValueError("文档中没有可提取的文本")
     return chunks
 
 
@@ -89,7 +89,7 @@ async def _store_chunks(
 ) -> None:
     if len(chunks) != len(embeddings):
         raise ValueError(
-            f"Chunk/embedding count mismatch: {len(chunks)} vs {len(embeddings)}"
+            f"分块与向量数量不一致：{len(chunks)} 个分块，{len(embeddings)} 个向量"
         )
 
     # Delete first so re-ingestion is idempotent.

@@ -7,6 +7,7 @@ import structlog
 from arq import create_pool
 from arq.connections import RedisSettings
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -17,6 +18,7 @@ from app.api.routes.health import router as health_router
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.logging import setup_logging
+from app.core.validation import validation_exception_handler
 from app.db.session import SessionLocal, engine
 from app.providers.embeddings import close_embedding_provider
 from app.providers.rerank import close_reranker
@@ -54,7 +56,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     setup_logging()
-    app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="DocuMind 知识库服务",
+        description="多租户 RAG 知识库后端：文档入库、混合检索、流式问答。",
+        version="0.1.0",
+        lifespan=lifespan,
+        openapi_tags=[
+            {"name": "认证", "description": "注册、登录与当前用户"},
+            {"name": "知识库", "description": "知识库的创建、查询、更新与删除"},
+            {"name": "文档", "description": "文档上传、状态查询与删除"},
+            {"name": "检索", "description": "混合检索调试接口"},
+            {"name": "问答", "description": "SSE 流式问答"},
+            {"name": "会话", "description": "会话与消息历史"},
+            {"name": "健康检查", "description": "存活与就绪探针"},
+        ],
+    )
 
     app.add_middleware(
         CORSMiddleware,
@@ -81,6 +97,8 @@ def create_app() -> FastAPI:
             status_code=exc.status_code,
             content={"detail": exc.message, "code": exc.code},
         )
+
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
     app.include_router(health_router)
     app.include_router(api_router, prefix=settings.api_prefix)

@@ -11,12 +11,10 @@ from app.db.session import get_session
 from app.schemas.chat import ConversationOut, MessageOut
 from app.services import kb as kb_service
 
-router = APIRouter(
-    prefix="/kbs/{kb_id}/conversations", tags=["conversations"]
-)
+router = APIRouter(prefix="/kbs/{kb_id}/conversations", tags=["会话"])
 
 
-@router.get("", response_model=list[ConversationOut])
+@router.get("", response_model=list[ConversationOut], summary="会话列表")
 async def list_conversations(
     kb_id: UUID,
     current_user: User = Depends(get_current_user),
@@ -34,7 +32,11 @@ async def list_conversations(
     return list(result.all())
 
 
-@router.get("/{conversation_id}/messages", response_model=list[MessageOut])
+@router.get(
+    "/{conversation_id}/messages",
+    response_model=list[MessageOut],
+    summary="会话消息",
+)
 async def list_messages(
     kb_id: UUID,
     conversation_id: UUID,
@@ -48,7 +50,7 @@ async def list_messages(
         or conversation.kb_id != kb_id
         or conversation.user_id != current_user.id
     ):
-        raise NotFoundError("Conversation not found")
+        raise NotFoundError("会话不存在")
 
     result = await session.scalars(
         select(Message)

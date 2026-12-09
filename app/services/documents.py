@@ -45,7 +45,7 @@ async def create_document(
     suffix = Path(filename).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         await upload.close()
-        raise UnprocessableError("Only .pdf, .txt and .md files are supported")
+        raise UnprocessableError("仅支持 .pdf、.txt 和 .md 文件")
 
     content_type = upload.content_type or "application/octet-stream"
     document_id = uuid.uuid4()
@@ -61,7 +61,7 @@ async def create_document(
                 size += len(chunk)
                 if size > settings.max_upload_bytes:
                     raise PayloadTooLargeError(
-                        f"File exceeds the {settings.max_upload_bytes} byte limit"
+                        f"文件超过 {settings.max_upload_bytes} 字节限制"
                     )
                 digest.update(chunk)
                 await fh.write(chunk)
@@ -73,7 +73,7 @@ async def create_document(
 
     if size == 0:
         await asyncio.to_thread(tmp_path.unlink, missing_ok=True)
-        raise UnprocessableError("Uploaded file is empty")
+        raise UnprocessableError("上传文件为空")
 
     checksum = digest.hexdigest()
     existing = await _find_by_checksum(session, kb.id, checksum)
@@ -134,7 +134,7 @@ async def list_documents(session: AsyncSession, kb_id: UUID) -> Sequence[Documen
 async def get_document(session: AsyncSession, kb_id: UUID, document_id: UUID) -> Document:
     document = await session.get(Document, document_id)
     if document is None or document.kb_id != kb_id:
-        raise NotFoundError("Document not found")
+        raise NotFoundError("文档不存在")
     return document
 
 

@@ -12,7 +12,7 @@
 - **流式问答**：DeepSeek SSE，逐 token 输出；带编号引用溯源、会话历史、token 用量与延迟落库；无检索结果时直接拒答，不调用 LLM
 - **稳定性**：Redis Lua 滑动窗口限流（失败降级放行）、检索结果 TTL 缓存、上传大小限制、结构化日志、请求 ID
 - **可观测性**：自定义业务指标（入库耗时、检索耗时、首 token 延迟、缓存命中、限流次数），API 与 Worker 双指标端点
-- **工程化**：Alembic 迁移、29 个测试（单元 + 集成）、GitHub Actions、Docker Compose
+- **工程化**：Alembic 迁移、33 个测试（单元 + 集成）、GitHub Actions、Docker Compose
 
 ## 架构
 
@@ -167,6 +167,27 @@ event: done        data: {"message_id": "...", "latency_ms": 1234, "usage": {...
 event: error       data: {"message": "回答生成失败，请稍后重试"}
 ```
 
+### 错误响应格式
+
+业务错误：
+
+```json
+{"detail": "知识库不存在", "code": "not_found"}
+```
+
+参数校验错误：
+
+```json
+{
+  "detail": "请求参数校验失败",
+  "errors": [
+    {"field": "email", "message": "邮箱格式不正确", "type": "value_error"}
+  ]
+}
+```
+
+接口文档、错误提示与校验错误均已中文化；Swagger UI 自带的按钮文字仍为英文。
+
 ## 目录结构
 
 ```text
@@ -194,7 +215,7 @@ scripts/         # 演示数据脚本与示例文档
 RUN_INTEGRATION=1 .venv/Scripts/python.exe -m pytest -q
 ```
 
-共 29 个测试。集成测试覆盖：注册/登录 → 建库 → 上传 → 幂等去重 → Fake Embedding 入库 → 检索 → SSE 问答 → 会话落库，以及跨租户隔离和无上下文拒答，全程不依赖外部 API。
+共 33 个测试。集成测试覆盖：注册/登录 → 建库 → 上传 → 幂等去重 → Fake Embedding 入库 → 检索 → SSE 问答 → 会话落库，以及跨租户隔离和无上下文拒答，全程不依赖外部 API。
 
 ## 容器化部署
 

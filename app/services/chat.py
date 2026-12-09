@@ -91,13 +91,13 @@ async def get_or_create_conversation(
             or conversation.kb_id != kb_id
             or conversation.user_id != user_id
         ):
-            raise NotFoundError("Conversation not found")
+            raise NotFoundError("会话不存在")
         return conversation
 
     conversation = Conversation(
         kb_id=kb_id,
         user_id=user_id,
-        title=question.strip()[:60] or "New conversation",
+        title=question.strip()[:60] or "新会话",
     )
     session.add(conversation)
     await session.commit()
