@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
-from app.core.exceptions import UnauthorizedError
 from app.core.security import create_access_token
 from app.db.models import User
 from app.db.session import get_session
@@ -31,8 +30,6 @@ async def login(
     session: AsyncSession = Depends(get_session),
 ) -> TokenResponse:
     user = await auth_service.authenticate_user(session, payload.email, payload.password)
-    if user is None:
-        raise UnauthorizedError("邮箱或密码错误")
     return TokenResponse(access_token=create_access_token(str(user.id)))
 
 

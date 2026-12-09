@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocuMind 知识库</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 18px; font-weight: 700; }
+    .brand span { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 8px; }
+    .userbar { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+    main { max-width: 1120px; margin: 22px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 15px; }
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .row:last-child { margin-bottom: 0; }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+    button {
+      padding: 9px 14px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.ghost { background: #fff; color: var(--text); border-color: var(--line); }
+    button.ghost:hover { background: #f3f4f6; }
+    .auth { max-width: 420px; margin: 80px auto; }
+    .auth h1 { margin: 0 0 4px; font-size: 22px; }
+    .auth p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status { min-height: 18px; font-size: 13px; margin-top: 8px; }
+    .status.error { color: var(--red); }
+    .status.success { color: var(--green); }
+    .status.hint { color: var(--muted); }
+    #docList { list-style: none; padding: 0; margin: 10px 0 0; }
+    #docList li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .doc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 55%; text-align: right; }
+    .doc-error { color: var(--red); font-size: 12px; word-break: break-all; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f3f4f6; color: var(--muted); }
+    .badge.ready { background: #d1fae5; color: var(--green); }
+    .badge.failed { background: #fee2e2; color: var(--red); }
+    .badge.pending, .badge.processing { background: #fef3c7; color: var(--amber); }
+    .empty { color: var(--muted); font-size: 13px; justify-content: center; }
+    .chat { display: flex; flex-direction: column; min-height: 560px; }
+    #messages {
+      flex: 1;
+      min-height: 340px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message { display: flex; }
+    .message.user { justify-content: flex-end; }
+    .bubble {
+      max-width: 82%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .message.user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .message.assistant .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    #citations { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cite-title { font-size: 12px; color: var(--muted); }
+    .cite { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; background: #fff; }
+    .cite strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .cite div { color: var(--muted); line-height: 1.5; }
+    .chat-input { margin-top: 12px; }
+    .chat-input input { flex: 1; }
+    @media (max-width: 520px) {
+      header { padding: 12px 14px; }
+      .brand span { display: none; }
+      .auth { margin-top: 30px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">DocuMind <span>知识库问答</span></div>
+  <div class="userbar">
+    <span id="userEmail"></span>
+    <button id="logoutBtn" class="ghost" hidden>退出</button>
+  </div>
+</header>
+
+<main>
+  <section id="authView" class="card auth">
+    <h1>登录 DocuMind</h1>
+    <p class="sub">上传文档，然后用自然语言提问。</p>
+    <div class="row"><input id="email" type="email" placeholder="邮箱" autocomplete="username"></div>
+    <div class="row"><input id="password" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password"></div>
+    <div class="row">
+      <button id="loginBtn">登录</button>
+      <button id="registerBtn" class="ghost">注册新账号</button>
+    </div>
+    <p class="hint">演示账号：demo@example.com / DemoPass123!<br>如果没有数据，请先在终端运行 scripts/seed_demo.py。</p>
+    <div id="authMsg" class="status"></div>
+  </section>
+
+  <div id="appView" hidden>
+    <div class="layout">
+      <div class="col">
+        <section class="card">
+          <h2>知识库</h2>
+          <div class="row">
+            <select id="kbSelect"></select>
+            <button id="refreshKbBtn" class="ghost">刷新</button>
+          </div>
+          <div class="row">
+            <input id="kbName" type="text" placeholder="新知识库名称">
+            <button id="createKbBtn">创建</button>
+          </div>
+          <div id="kbMsg" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>文档</h2>
+          <div class="row">
+            <input id="fileInput" type="file" accept=".pdf,.md,.txt">
+            <button id="uploadBtn">上传</button>
+            <button id="refreshDocsBtn" class="ghost">刷新</button>
+          </div>
+          <p class="hint">支持 PDF、Markdown、TXT，单文件不超过 20MB。上传后需等待状态变为「已就绪」。</p>
+          <ul id="docList"></ul>
+          <div id="docMsg" class="status"></div>
+        </section>
+      </div>
+
+      <section class="card chat">
+        <h2>问答</h2>
+        <div id="messages">
+          <div class="empty">上传文档后，在下方提问，例如「年假最多结转几天？」</div>
+        </div>
+        <div id="citations"></div>
+        <div class="row chat-input">
+          <input id="question" type="text" placeholder="输入问题，回车发送">
+          <button id="sendBtn">发送</button>
+          <button id="newChatBtn" class="ghost">新会话</button>
+        </div>
+        <div id="chatStatus" class="status"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    token: localStorage.getItem("documind.token") || "",
+    kbId: localStorage.getItem("documind.kbId") || "",
+    conversationId: null,
+    kbs: [],
+    streaming: false,
+  };
+
+  function setStatus(el, message, type = "") {
+    el.textContent = message;
+    el.className = "status" + (type ? " " + type : "");
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function api(path, options = {}) {
+    const headers = Object.assign({}, options.headers || {});
+    if (state.token) headers.Authorization = "Bearer " + state.token;
+    if (options.body && !(options.body instanceof FormData)) {
+      headers["Content-Type"] = "application/json";
+    }
+    const response = await fetch(path, Object.assign({}, options, { headers }));
+    const isLoginRequest =
+      path === "/api/v1/auth/login" || path === "/api/v1/auth/register";
+    if (response.status === 401 && !isLoginRequest) {
+      logout(false);
+      throw new Error("登录已过期，请重新登录");
+    }
+    if (!response.ok) {
+      let data = {};
+      try { data = await response.json(); } catch (error) {}
+      let message = data.detail || ("请求失败（" + response.status + "）");
+      if (Array.isArray(data.errors) && data.errors.length) {
+        message = data.errors.map((item) => item.field + "：" + item.message).join("；");
+      }
+      throw new Error(typeof message === "string" ? message : JSON.stringify(message));
+    }
+    if (response.status === 204) return null;
+    return response.json();
+  }
+
+  async function login() {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) {
+      setStatus($("authMsg"), "请填写邮箱和密码", "error");
+      return;
+    }
+    setStatus($("authMsg"), "登录中…");
+    try {
+      const data = await api("/api/v1/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      state.token = data.access_token;
+      localStorage.setItem("documind.token", state.token);
+      setStatus($("authMsg"), "");
+      await boot();
+    } catch (error) {
+      setStatus($("authMsg"), error.message, "error");
+    }
+  }
+
+  async function register() {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || !password) {
+      setStatus($("authMsg"), "请填写邮箱和密码", "error");
+      return;
+    }
+    setStatus($("authMsg"), "注册中…");
+    try {
+      await api("/api/v1/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      setStatus($("authMsg"), "注册成功，正在登录…", "success");
+      await login();
+    } catch (error) {
+      setStatus($("authMsg"), error.message, "error");
+    }
+  }
+
+  function logout(showMessage = true) {
+    state.token = "";
+    state.kbId = "";
+    state.conversationId = null;
+    localStorage.removeItem("documind.token");
+    localStorage.removeItem("documind.kbId");
+    $("userEmail").textContent = "";
+    $("logoutBtn").hidden = true;
+    $("appView").hidden = true;
+    $("authView").hidden = false;
+    if (showMessage) setStatus($("authMsg"), "已退出登录");
+  }
+
+  async function boot() {
+    if (!state.token) {
+      $("authView").hidden = false;
+      $("appView").hidden = true;
+      $("logoutBtn").hidden = true;
+      return;
+    }
+    try {
+      const me = await api("/api/v1/auth/me");
+      $("userEmail").textContent = me.email;
+      $("authView").hidden = true;
+      $("appView").hidden = false;
+      $("logoutBtn").hidden = false;
+      await loadKbs();
+    } catch (error) {
+      state.token = "";
+      localStorage.removeItem("documind.token");
+      $("authView").hidden = false;
+      $("appView").hidden = true;
+      $("logoutBtn").hidden = true;
+      setStatus($("authMsg"), error.message, "error");
+    }
+  }
+
+  async function loadKbs() {
+    state.kbs = await api("/api/v1/kbs");
+    const select = $("kbSelect");
+    select.innerHTML = "";
+    if (!state.kbs.length) {
+      select.add(new Option("请先创建知识库", ""));
+      state.kbId = "";
+      localStorage.removeItem("documind.kbId");
+      renderDocs([]);
+      setStatus($("chatStatus"), "请先创建一个知识库", "hint");
+      return;
+    }
+    state.kbs.forEach((kb) => select.add(new Option(kb.name, kb.id)));
+    if (!state.kbs.some((kb) => kb.id === state.kbId)) {
+      state.kbId = state.kbs[0].id;
+    }
+    select.value = state.kbId;
+    localStorage.setItem("documind.kbId", state.kbId);
+    await loadDocs();
+  }
+
+  async function createKb() {
+    const name = $("kbName").value.trim();
+    if (!name) {
+      setStatus($("kbMsg"), "请输入知识库名称", "error");
+      return;
+    }
+    setStatus($("kbMsg"), "创建中…");
+    try {
+      const kb = await api("/api/v1/kbs", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      });
+      state.kbId = kb.id;
+      localStorage.setItem("documind.kbId", state.kbId);
+      $("kbName").value = "";
+      setStatus($("kbMsg"), "创建成功", "success");
+      await loadKbs();
+    } catch (error) {
+      setStatus($("kbMsg"), error.message, "error");
+    }
+  }
+
+  async function loadDocs() {
+    if (!state.kbId) {
+      renderDocs([]);
+      return;
+    }
+    try {
+      const docs = await api("/api/v1/kbs/" + state.kbId + "/documents");
+      renderDocs(docs);
+    } catch (error) {
+      setStatus($("docMsg"), error.message, "error");
+    }
+  }
+
+  function statusText(status) {
+    return {
+      pending: "等待处理",
+      processing: "解析中",
+      ready: "已就绪",
+      failed: "失败",
+    }[status] || status;
+  }
+
+  function renderDocs(docs) {
+    const list = $("docList");
+    list.innerHTML = "";
+    if (!docs.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "还没有文档，上传一个试试";
+      list.appendChild(li);
+      return;
+    }
+    docs.forEach((doc) => {
+      const li = document.createElement("li");
+      const name = document.createElement("div");
+      name.className = "doc-name";
+      name.textContent = doc.filename;
+      const meta = document.createElement("div");
+      meta.className = "doc-meta";
+      const badge = document.createElement("span");
+      badge.className = "badge " + doc.status;
+      badge.textContent = statusText(doc.status);
+      meta.appendChild(badge);
+      if (doc.error_message) {
+        const error = document.createElement("span");
+        error.className = "doc-error";
+        error.textContent = doc.error_message;
+        meta.appendChild(error);
+      }
+      li.appendChild(name);
+      li.appendChild(meta);
+      list.appendChild(li);
+    });
+  }
+
+  async function uploadDocument() {
+    const file = $("fileInput").files[0];
+    if (!file) {
+      setStatus($("docMsg"), "请先选择文件", "error");
+      return;
+    }
+    if (!state.kbId) {
+      setStatus($("docMsg"), "请先创建知识库", "error");
+      return;
+    }
+    const kbId = state.kbId;
+    const form = new FormData();
+    form.append("file", file);
+    setStatus($("docMsg"), "上传中…");
+    try {
+      await api("/api/v1/kbs/" + kbId + "/documents", { method: "POST", body: form });
+      $("fileInput").value = "";
+      setStatus($("docMsg"), "已上传，等待解析…");
+      await loadDocs();
+      await pollDocuments(kbId);
+    } catch (error) {
+      setStatus($("docMsg"), error.message, "error");
+    }
+  }
+
+  async function pollDocuments(kbId) {
+    for (let attempt = 0; attempt < 90; attempt++) {
+      await sleep(2000);
+      if (state.kbId !== kbId) return;
+      try {
+        const docs = await api("/api/v1/kbs/" + kbId + "/documents");
+        renderDocs(docs);
+        const busy = docs.some((doc) => doc.status === "pending" || doc.status === "processing");
+        if (!busy) {
+          setStatus($("docMsg"), "文档处理完成", "success");
+          return;
+        }
+      } catch (error) {
+        return;
+      }
+    }
+    setStatus($("docMsg"), "处理时间较长，请稍后点刷新", "hint");
+  }
+
+  function addMessage(role, text) {
+    const wrap = document.createElement("div");
+    wrap.className = "message " + role;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    $("messages").appendChild(wrap);
+    scrollMessages();
+    return bubble;
+  }
+
+  function scrollMessages() {
+    const box = $("messages");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderCitations(citations) {
+    const box = $("citations");
+    box.innerHTML = "";
+    if (!citations || !citations.length) return;
+    const title = document.createElement("div");
+    title.className = "cite-title";
+    title.textContent = "引用来源";
+    box.appendChild(title);
+    citations.forEach((citation) => {
+      const item = document.createElement("div");
+      item.className = "cite";
+      const name = document.createElement("strong");
+      name.textContent = "[" + citation.index + "] " + citation.filename;
+      const snippet = document.createElement("div");
+      snippet.textContent = citation.snippet;
+      item.appendChild(name);
+      item.appendChild(snippet);
+      box.appendChild(item);
+    });
+  }
+
+  function handleSse(raw, bubble) {
+    let event = "message";
+    let data = "";
+    raw.split("\n").forEach((line) => {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data += line.slice(5).trim();
+    });
+    if (!data) return;
+    let payload;
+    try { payload = JSON.parse(data); } catch (error) { return; }
+    if (event === "meta") {
+      state.conversationId = payload.conversation_id;
+    } else if (event === "citations") {
+      renderCitations(payload.citations || []);
+    } else if (event === "delta") {
+      bubble.textContent += payload.text;
+      scrollMessages();
+    } else if (event === "done") {
+      const message = payload.abstained
+        ? "未在知识库中找到相关资料"
+        : "完成，耗时 " + payload.latency_ms + "ms";
+      setStatus($("chatStatus"), message, payload.abstained ? "hint" : "success");
+    } else if (event === "error") {
+      setStatus($("chatStatus"), payload.message || "生成失败", "error");
+    }
+  }
+
+  async function sendQuestion() {
+    const question = $("question").value.trim();
+    if (!question) return;
+    if (!state.kbId) {
+      setStatus($("chatStatus"), "请先创建知识库", "error");
+      return;
+    }
+    if (state.streaming) return;
+
+    state.streaming = true;
+    $("sendBtn").disabled = true;
+    $("question").value = "";
+    setStatus($("chatStatus"), "检索并生成中…");
+    $("citations").innerHTML = "";
+    addMessage("user", question);
+    const bubble = addMessage("assistant", "");
+
+    try {
+      const payload = { message: question };
+      if (state.conversationId) payload.conversation_id = state.conversationId;
+      const headers = { "Content-Type": "application/json" };
+      if (state.token) headers.Authorization = "Bearer " + state.token;
+      const response = await fetch("/api/v1/kbs/" + state.kbId + "/chat/stream", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+      if (response.status === 401) {
+        logout();
+        throw new Error("登录已过期");
+      }
+      if (!response.ok) {
+        let data = {};
+        try { data = await response.json(); } catch (error) {}
+        throw new Error(data.detail || ("请求失败（" + response.status + "）"));
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let index;
+        while ((index = buffer.indexOf("\n\n")) >= 0) {
+          const raw = buffer.slice(0, index);
+          buffer = buffer.slice(index + 2);
+          handleSse(raw, bubble);
+        }
+      }
+      if (!bubble.textContent) bubble.textContent = "（没有返回内容）";
+    } catch (error) {
+      bubble.textContent += "\n[错误] " + error.message;
+      setStatus($("chatStatus"), error.message, "error");
+    } finally {
+      state.streaming = false;
+      $("sendBtn").disabled = false;
+    }
+  }
+
+  function newChat() {
+    state.conversationId = null;
+    $("messages").innerHTML = "";
+    $("citations").innerHTML = "";
+    setStatus($("chatStatus"), "");
+  }
+
+  $("loginBtn").addEventListener("click", login);
+  $("registerBtn").addEventListener("click", register);
+  $("logoutBtn").addEventListener("click", () => logout());
+  $("refreshKbBtn").addEventListener("click", () => loadKbs().catch((error) => setStatus($("kbMsg"), error.message, "error")));
+  $("createKbBtn").addEventListener("click", createKb);
+  $("refreshDocsBtn").addEventListener("click", loadDocs);
+  $("uploadBtn").addEventListener("click", uploadDocument);
+  $("sendBtn").addEventListener("click", sendQuestion);
+  $("newChatBtn").addEventListener("click", newChat);
+  $("question").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") sendQuestion();
+  });
+  $("password").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") login();
+  });
+  $("kbSelect").addEventListener("change", async (event) => {
+    state.kbId = event.target.value;
+    localStorage.setItem("documind.kbId", state.kbId);
+    state.conversationId = null;
+    newChat();
+    await loadDocs();
+  });
+
+  boot();
+</script>
+</body>
+</html>

@@ -107,6 +107,24 @@ async def test_upload_ingest_and_retrieve(
     assert any("审批" in hit.content for hit in hits)
 
 
+async def test_login_reports_specific_errors(api) -> None:
+    email, _ = await _register_and_login(api)
+
+    unknown = await api.http.post(
+        "/api/v1/auth/login",
+        json={"email": "missing-user@example.com", "password": "test-password-123"},
+    )
+    assert unknown.status_code == 401
+    assert unknown.json()["detail"] == "用户不存在"
+
+    wrong_password = await api.http.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "wrong-password-123"},
+    )
+    assert wrong_password.status_code == 401
+    assert wrong_password.json()["detail"] == "密码错误"
+
+
 async def test_duplicate_upload_is_idempotent(
     api, sessionmaker, monkeypatch, tmp_path
 ) -> None:

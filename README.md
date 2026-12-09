@@ -12,7 +12,8 @@
 - **流式问答**：DeepSeek SSE，逐 token 输出；带编号引用溯源、会话历史、token 用量与延迟落库；无检索结果时直接拒答，不调用 LLM
 - **稳定性**：Redis Lua 滑动窗口限流（失败降级放行）、检索结果 TTL 缓存、上传大小限制、结构化日志、请求 ID
 - **可观测性**：自定义业务指标（入库耗时、检索耗时、首 token 延迟、缓存命中、限流次数），API 与 Worker 双指标端点
-- **工程化**：Alembic 迁移、33 个测试（单元 + 集成）、GitHub Actions、Docker Compose
+- **内置网页**：登录、建库、上传文档、流式问答与引用展示，无需单独部署前端
+- **工程化**：Alembic 迁移、36 个测试（单元 + 集成）、GitHub Actions、Docker Compose
 
 ## 架构
 
@@ -127,6 +128,7 @@ EMBEDDING_API_KEY=<SiliconFlow API Key>
 .venv/Scripts/python.exe -m arq app.workers.settings.WorkerSettings
 ```
 
+- 网页界面：http://localhost:8000/ui/
 - API 文档：http://localhost:8000/docs
 - 健康检查：http://localhost:8000/healthz
 - API 指标：http://localhost:8000/metrics
@@ -139,6 +141,17 @@ EMBEDDING_API_KEY=<SiliconFlow API Key>
 ```
 
 脚本会注册 `demo@example.com / DemoPass123!`、创建知识库并上传 `scripts/sample_docs` 下的文档，等待状态变为 `ready`。
+
+### 6. 使用网页
+
+打开 http://localhost:8000/ui/：
+
+1. 使用演示账号登录，或注册新账号
+2. 创建或选择一个知识库
+3. 上传 PDF / Markdown / TXT，等待状态变为「已就绪」
+4. 在右侧输入问题，查看流式回答与引用来源
+
+`/docs` 仍保留，用于调试接口。
 
 ## API 概览
 
@@ -198,6 +211,7 @@ app/
   providers/     # embedding / rerank / LLM Provider 抽象
   services/      # 认证、入库、检索、问答、限流
   workers/       # ARQ 任务与 WorkerSettings
+  static/        # 内置简易网页
   main.py        # 应用工厂、生命周期、中间件
 alembic/         # 数据库迁移
 tests/           # 单元测试 + 可选的数据库集成测试
@@ -215,7 +229,7 @@ scripts/         # 演示数据脚本与示例文档
 RUN_INTEGRATION=1 .venv/Scripts/python.exe -m pytest -q
 ```
 
-共 33 个测试。集成测试覆盖：注册/登录 → 建库 → 上传 → 幂等去重 → Fake Embedding 入库 → 检索 → SSE 问答 → 会话落库，以及跨租户隔离和无上下文拒答，全程不依赖外部 API。
+共 36 个测试。集成测试覆盖：注册/登录 → 建库 → 上传 → 幂等去重 → Fake Embedding 入库 → 检索 → SSE 问答 → 会话落库，以及跨租户隔离、登录错误提示和无上下文拒答，全程不依赖外部 API。
 
 ## 容器化部署
 

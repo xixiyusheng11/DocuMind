@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError
+from app.core.exceptions import ConflictError, UnauthorizedError
 from app.core.security import hash_password, verify_password
 from app.db.models import User
 from app.schemas.auth import RegisterRequest
@@ -25,10 +25,12 @@ async def register_user(session: AsyncSession, payload: RegisterRequest) -> User
     return user
 
 
-async def authenticate_user(session: AsyncSession, email: str, password: str) -> User | None:
+async def authenticate_user(session: AsyncSession, email: str, password: str) -> User:
     user = await session.scalar(select(User).where(User.email == email.strip().lower()))
-    if user is None or not user.is_active:
-        return None
+    if user is None:
+        raise UnauthorizedError("用户不存在")
+    if not user.is_active:
+        raise UnauthorizedError("用户已停用")
     if not verify_password(password, user.hashed_password):
-        return None
+        raise UnauthorizedError("密码错误")
     return user
