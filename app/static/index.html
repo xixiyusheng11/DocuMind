@@ -6,211 +6,371 @@
   <title>DocuMind 知识库</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #f4f6fb;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #eef2ff;
       --green: #059669;
-      --red: #dc2626;
+      --green-soft: #ecfdf5;
+      --red: #e11d48;
+      --red-soft: #fff1f2;
       --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
       color: var(--text);
+      background:
+        radial-gradient(900px 500px at 8% -10%, #e0e7ff 0%, transparent 62%),
+        radial-gradient(800px 520px at 108% 6%, #dbeafe 0%, transparent 58%),
+        var(--bg);
     }
-    header {
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid #c7d2fe; outline-offset: 2px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 24px;
-      background: var(--card);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      padding: 14px 28px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
     }
-    .brand { font-size: 18px; font-weight: 700; }
-    .brand span { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 8px; }
-    .userbar { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
-    main { max-width: 1120px; margin: 22px auto; padding: 0 16px 40px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      color: #fff; font-weight: 800; font-size: 17px;
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, .28);
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; font-weight: 700; }
+    .brand-text small { color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 2px; }
+    .userbar { display: flex; align-items: center; gap: 12px; }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+      color: var(--primary); background: var(--primary-soft);
+
+    }
+    main { max-width: 1240px; margin: 26px auto; padding: 0 18px 48px; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
     }
-    h2 { margin: 0 0 12px; font-size: 15px; }
-    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
-    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-    .row:last-child { margin-bottom: 0; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-head h2, .chat-head h2 { margin: 0; font-size: 15px; letter-spacing: .01em; }
+    .muted { color: var(--muted); }
+    .divider { height: 1px; background: var(--line); margin: 14px 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid transparent; border-radius: 10px;
+      padding: 10px 15px; font-size: 14px; font-weight: 600;
+      transition: transform .08s ease, background .16s ease, box-shadow .16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { color: #fff; background: linear-gradient(135deg, var(--primary), #2563eb); box-shadow: 0 8px 18px rgba(79, 70, 229, .22); }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--primary-dark), #1d4ed8); }
+    .btn-ghost { color: var(--text); background: #fff; border-color: var(--line); }
+    .btn-ghost:hover { background: #f8fafc; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 9px;
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .icon-btn:hover { color: var(--primary); background: var(--primary-soft); }
+
+    .field { display: block; margin-bottom: 14px; }
+    .field span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
     input[type="text"], input[type="email"], input[type="password"], select {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 11px;
+      width: 100%; padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; color: var(--text);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    input:focus, select:focus { outline: none; border-color: #a5b4fc; box-shadow: 0 0 0 4px #eef2ff; }
+    .row { display: flex; gap: 9px; align-items: center; }
+    .row > input, .row > select { flex: 1; min-width: 0; }
+
+    .auth-shell {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      max-width: 960px;
+      margin: 56px auto;
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
-    input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
-    button {
-      padding: 9px 14px;
-      border: 1px solid var(--primary);
-      background: var(--primary);
+    .auth-visual {
+      padding: 46px 42px;
       color: #fff;
-      border-radius: 8px;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
+      background:
+        radial-gradient(500px 300px at 90% 10%, rgba(14, 165, 233, .55), transparent 60%),
+        linear-gradient(145deg, #312e81 0%, #4338ca 52%, #0ea5e9 120%);
+      display: flex; flex-direction: column; justify-content: center;
     }
-    button:hover { background: var(--primary-dark); }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    button.ghost { background: #fff; color: var(--text); border-color: var(--line); }
-    button.ghost:hover { background: #f3f4f6; }
-    .auth { max-width: 420px; margin: 80px auto; }
-    .auth h1 { margin: 0 0 4px; font-size: 22px; }
-    .auth p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
-    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; }
-    .status { min-height: 18px; font-size: 13px; margin-top: 8px; }
+    .auth-visual .brand-mark { background: rgba(255, 255, 255, .16); box-shadow: none; margin-bottom: 28px; }
+    .auth-visual h1 { margin: 0 0 14px; font-size: 30px; line-height: 1.35; letter-spacing: -.02em; }
+    .auth-visual h1 span { color: #bfdbfe; }
+    .auth-visual p { margin: 0 0 22px; color: #c7d2fe; font-size: 13.5px; line-height: 1.75; }
+    .feature-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 13px; color: #e0e7ff; }
+    .feature-list li::before { content: "✓"; color: #67e8f9; margin-right: 8px; font-weight: 700; }
+    .auth-form { padding: 44px 40px; }
+    .auth-form h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.01em; }
+    .auth-form .sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+    .demo-box {
+      margin-top: 16px; padding: 11px 13px;
+      background: #f8fafc; border: 1px dashed var(--line); border-radius: 10px;
+      color: var(--muted); font-size: 12px; line-height: 1.7;
+    }
+    .demo-box code { color: var(--primary); background: var(--primary-soft); padding: 1px 5px; border-radius: 5px; }
+
+    .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .sidebar { display: grid; gap: 18px; position: sticky; top: 86px; }
+    .chat { display: flex; flex-direction: column; min-height: calc(100vh - 150px); }
+    .chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .chat-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .chat-sub span { color: var(--text); font-weight: 600; }
+
+    .messages {
+      flex: 1; min-height: 360px; max-height: 560px; overflow-y: auto;
+      padding: 14px; border: 1px solid var(--line); border-radius: 14px;
+      background: #fbfcff; display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth;
+    }
+    .message { display: flex; animation: rise .18s ease both; }
+    .message.user { justify-content: flex-end; }
+    .bubble {
+      max-width: 82%; padding: 11px 14px; border-radius: 14px;
+      white-space: pre-wrap; line-height: 1.65; font-size: 14px; word-break: break-word;
+    }
+    .message.user .bubble { color: #fff; background: linear-gradient(135deg, var(--primary), #2563eb); border-bottom-right-radius: 5px; }
+    .message.assistant .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .chat-empty { margin: auto; text-align: center; padding: 20px; }
+    .chat-empty-icon {
+      width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 20px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .chat-empty p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 7px 11px; font-size: 12px;
+    }
+    .chip:hover { border-color: #c7d2fe; color: var(--primary); background: var(--primary-soft); }
+
+    .citations { margin-top: 12px; display: grid; gap: 8px; }
+    .cite-title { font-size: 12px; color: var(--muted); }
+    .cite { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 11px; font-size: 12px; }
+    .cite strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 12px; }
+    .cite div { color: var(--muted); line-height: 1.55; }
+
+    .composer { display: flex; gap: 9px; margin-top: 14px; }
+    .composer input { flex: 1; }
+    .composer .btn { padding: 11px 18px; }
+
+    .upload-zone {
+      display: flex; align-items: center; gap: 11px;
+      padding: 15px; margin-bottom: 11px;
+      border: 1.5px dashed #cbd5e1; border-radius: 12px;
+      background: #fbfcff; cursor: pointer;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragging { border-color: #a5b4fc; background: var(--primary-soft); }
+    .upload-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 17px; font-weight: 700;
+      color: var(--primary); background: var(--primary-soft);
+    }
+    .upload-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .upload-text strong { font-size: 13px; }
+    .upload-text small { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .doc-list { list-style: none; padding: 0; margin: 14px 0 0; }
+    .doc-list li {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-top: 1px solid var(--line); font-size: 13px;
+    }
+    .doc-list li.empty { justify-content: center; color: var(--muted); font-size: 12.5px; }
+    .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .doc-name::before { content: "📄"; margin-right: 7px; }
+    .doc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 55%; text-align: right; }
+    .doc-error { color: var(--red); font-size: 11.5px; word-break: break-all; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; background: #f1f5f9; color: var(--muted); }
+    .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ready { color: var(--green); background: var(--green-soft); }
+    .badge.failed { color: var(--red); background: var(--red-soft); }
+    .badge.pending, .badge.processing { color: var(--amber); background: var(--amber-soft); }
+    .badge.pending::before, .badge.processing::before { animation: pulse 1.2s ease-in-out infinite; }
+
+    .status { min-height: 18px; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
     .status.error { color: var(--red); }
     .status.success { color: var(--green); }
     .status.hint { color: var(--muted); }
-    #docList { list-style: none; padding: 0; margin: 10px 0 0; }
-    #docList li {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
+
+    @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+    @media (max-width: 980px) {
+      .auth-shell { grid-template-columns: 1fr; margin: 26px auto; }
+      .auth-visual { display: none; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .chat { min-height: 560px; }
     }
-    .doc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .doc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 55%; text-align: right; }
-    .doc-error { color: var(--red); font-size: 12px; word-break: break-all; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #f3f4f6; color: var(--muted); }
-    .badge.ready { background: #d1fae5; color: var(--green); }
-    .badge.failed { background: #fee2e2; color: var(--red); }
-    .badge.pending, .badge.processing { background: #fef3c7; color: var(--amber); }
-    .empty { color: var(--muted); font-size: 13px; justify-content: center; }
-    .chat { display: flex; flex-direction: column; min-height: 560px; }
-    #messages {
-      flex: 1;
-      min-height: 340px;
-      max-height: 480px;
-      overflow-y: auto;
-      padding: 12px;
-      background: #fafafa;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .message { display: flex; }
-    .message.user { justify-content: flex-end; }
-    .bubble {
-      max-width: 82%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      white-space: pre-wrap;
-      line-height: 1.55;
-      font-size: 14px;
-      word-break: break-word;
-    }
-    .message.user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
-    .message.assistant .bubble { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-    #citations { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .cite-title { font-size: 12px; color: var(--muted); }
-    .cite { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; background: #fff; }
-    .cite strong { display: block; margin-bottom: 4px; font-size: 12px; }
-    .cite div { color: var(--muted); line-height: 1.5; }
-    .chat-input { margin-top: 12px; }
-    .chat-input input { flex: 1; }
-    @media (max-width: 520px) {
-      header { padding: 12px 14px; }
-      .brand span { display: none; }
-      .auth { margin-top: 30px; }
+    @media (max-width: 560px) {
+      .topbar { padding: 12px 16px; }
+      .brand-text small { display: none; }
+      main { margin-top: 16px; padding: 0 12px 32px; }
+      .card { padding: 17px; }
+      .auth-form { padding: 30px 22px; }
+      .messages { max-height: 420px; }
     }
   </style>
 </head>
 <body>
-<header>
-  <div class="brand">DocuMind <span>知识库问答</span></div>
+<header class="topbar">
+  <a class="brand" href="/ui/">
+    <span class="brand-mark">D</span>
+    <span class="brand-text">DocuMind<small>知识库问答</small></span>
+  </a>
   <div class="userbar">
-    <span id="userEmail"></span>
-    <button id="logoutBtn" class="ghost" hidden>退出</button>
+    <div id="userChip" class="user-chip" hidden>
+      <span id="userAvatar" class="avatar">U</span>
+      <span id="userEmail"></span>
+    </div>
+    <button id="logoutBtn" class="btn btn-ghost btn-sm" hidden>退出</button>
   </div>
 </header>
 
 <main>
-  <section id="authView" class="card auth">
-    <h1>登录 DocuMind</h1>
-    <p class="sub">上传文档，然后用自然语言提问。</p>
-    <div class="row"><input id="email" type="email" placeholder="邮箱" autocomplete="username"></div>
-    <div class="row"><input id="password" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password"></div>
-    <div class="row">
-      <button id="loginBtn">登录</button>
-      <button id="registerBtn" class="ghost">注册新账号</button>
+  <section id="authView" class="auth-shell">
+    <div class="auth-visual">
+      <span class="brand-mark">D</span>
+      <h1>把文档变成<br><span>可问答的知识库</span></h1>
+      <p>上传 PDF、Markdown 或 TXT，用自然语言提问；系统会检索相关片段，流式回答并标注引用来源。</p>
+      <ul class="feature-list">
+        <li>向量 + 中文全文混合检索</li>
+        <li>Rerank 精排与失败降级</li>
+        <li>多租户隔离与引用溯源</li>
+      </ul>
     </div>
-    <p class="hint">演示账号：demo@example.com / DemoPass123!<br>如果没有数据，请先在终端运行 scripts/seed_demo.py。</p>
-    <div id="authMsg" class="status"></div>
+    <div class="auth-form">
+      <h2>欢迎回来</h2>
+      <p class="sub">登录后即可上传文档并开始问答。</p>
+      <label class="field">
+        <span>邮箱</span>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="username">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="password" type="password" placeholder="至少 8 位" autocomplete="current-password">
+      </label>
+      <button id="loginBtn" class="btn btn-primary btn-block">登录</button>
+      <div style="height:9px"></div>
+      <button id="registerBtn" class="btn btn-ghost btn-block">注册新账号</button>
+      <div class="demo-box">
+        演示账号：<code>demo@example.com</code> / <code>DemoPass123!</code><br>
+        没有数据时先在终端运行 <code>scripts/seed_demo.py</code>。
+      </div>
+      <div id="authMsg" class="status" aria-live="polite"></div>
+    </div>
   </section>
 
   <div id="appView" hidden>
-    <div class="layout">
-      <div class="col">
+    <div class="workspace">
+      <aside class="sidebar">
         <section class="card">
-          <h2>知识库</h2>
-          <div class="row">
-            <select id="kbSelect"></select>
-            <button id="refreshKbBtn" class="ghost">刷新</button>
+          <div class="section-head">
+            <h2>知识库</h2>
+            <button id="refreshKbBtn" class="icon-btn" title="刷新知识库">↻</button>
           </div>
+          <select id="kbSelect"></select>
+          <div class="divider"></div>
           <div class="row">
             <input id="kbName" type="text" placeholder="新知识库名称">
-            <button id="createKbBtn">创建</button>
+            <button id="createKbBtn" class="btn btn-primary btn-sm">创建</button>
           </div>
-          <div id="kbMsg" class="status"></div>
+          <div id="kbMsg" class="status" aria-live="polite"></div>
         </section>
 
         <section class="card">
-          <h2>文档</h2>
-          <div class="row">
-            <input id="fileInput" type="file" accept=".pdf,.md,.txt">
-            <button id="uploadBtn">上传</button>
-            <button id="refreshDocsBtn" class="ghost">刷新</button>
+          <div class="section-head">
+            <h2>文档</h2>
+            <button id="refreshDocsBtn" class="icon-btn" title="刷新文档">↻</button>
           </div>
-          <p class="hint">支持 PDF、Markdown、TXT，单文件不超过 20MB。上传后需等待状态变为「已就绪」。</p>
-          <ul id="docList"></ul>
-          <div id="docMsg" class="status"></div>
+          <label id="uploadZone" class="upload-zone" for="fileInput">
+            <span class="upload-icon">↑</span>
+            <span class="upload-text">
+              <strong>点击或拖拽上传</strong>
+              <small id="fileName">PDF / Markdown / TXT，最大 20MB</small>
+            </span>
+            <input id="fileInput" type="file" accept=".pdf,.md,.txt" hidden>
+          </label>
+          <button id="uploadBtn" class="btn btn-primary btn-block">上传并解析</button>
+          <ul id="docList" class="doc-list"></ul>
+          <div id="docMsg" class="status" aria-live="polite"></div>
         </section>
-      </div>
+      </aside>
 
       <section class="card chat">
-        <h2>问答</h2>
-        <div id="messages">
-          <div class="empty">上传文档后，在下方提问，例如「年假最多结转几天？」</div>
+        <div class="chat-head">
+          <div>
+            <h2>问答</h2>
+            <p class="chat-sub">当前知识库：<span id="chatKbName">未选择</span></p>
+          </div>
+          <button id="newChatBtn" class="btn btn-ghost btn-sm">＋ 新会话</button>
         </div>
-        <div id="citations"></div>
-        <div class="row chat-input">
-          <input id="question" type="text" placeholder="输入问题，回车发送">
-          <button id="sendBtn">发送</button>
-          <button id="newChatBtn" class="ghost">新会话</button>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="citations" class="citations"></div>
+        <div class="composer">
+          <input id="question" type="text" placeholder="输入问题，回车发送…">
+          <button id="sendBtn" class="btn btn-primary">发送</button>
         </div>
-        <div id="chatStatus" class="status"></div>
+        <div id="chatStatus" class="status" aria-live="polite"></div>
       </section>
     </div>
   </div>
 </main>
+
+<template id="chatEmptyTemplate">
+  <div class="chat-empty">
+    <div class="chat-empty-icon">?</div>
+    <p>上传文档后，试着问：</p>
+    <div class="suggestions">
+      <button class="chip" data-question="年假最多结转几天？">年假最多结转几天？</button>
+      <button class="chip" data-question="报销需要谁审批？">报销需要谁审批？</button>
+      <button class="chip" data-question="数据存储使用什么加密方式？">数据如何加密？</button>
+    </div>
+  </div>
+</template>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -306,9 +466,13 @@
     localStorage.removeItem("documind.token");
     localStorage.removeItem("documind.kbId");
     $("userEmail").textContent = "";
+    $("userAvatar").textContent = "U";
+    $("userChip").hidden = true;
     $("logoutBtn").hidden = true;
     $("appView").hidden = true;
     $("authView").hidden = false;
+    $("messages").innerHTML = "";
+    $("citations").innerHTML = "";
     if (showMessage) setStatus($("authMsg"), "已退出登录");
   }
 
@@ -317,14 +481,19 @@
       $("authView").hidden = false;
       $("appView").hidden = true;
       $("logoutBtn").hidden = true;
+      $("userChip").hidden = true;
       return;
     }
     try {
       const me = await api("/api/v1/auth/me");
       $("userEmail").textContent = me.email;
+      $("userAvatar").textContent = me.email.slice(0, 1).toUpperCase();
+      $("userChip").hidden = false;
       $("authView").hidden = true;
       $("appView").hidden = false;
       $("logoutBtn").hidden = false;
+      state.conversationId = null;
+      showChatEmpty();
       await loadKbs();
     } catch (error) {
       state.token = "";
@@ -332,8 +501,14 @@
       $("authView").hidden = false;
       $("appView").hidden = true;
       $("logoutBtn").hidden = true;
+      $("userChip").hidden = true;
       setStatus($("authMsg"), error.message, "error");
     }
+  }
+
+  function updateKbName() {
+    const kb = state.kbs.find((item) => item.id === state.kbId);
+    $("chatKbName").textContent = kb ? kb.name : "未选择";
   }
 
   async function loadKbs() {
@@ -344,6 +519,7 @@
       select.add(new Option("请先创建知识库", ""));
       state.kbId = "";
       localStorage.removeItem("documind.kbId");
+      updateKbName();
       renderDocs([]);
       setStatus($("chatStatus"), "请先创建一个知识库", "hint");
       return;
@@ -354,6 +530,7 @@
     }
     select.value = state.kbId;
     localStorage.setItem("documind.kbId", state.kbId);
+    updateKbName();
     await loadDocs();
   }
 
@@ -434,6 +611,13 @@
     });
   }
 
+  function updateFileName() {
+    const file = $("fileInput").files[0];
+    $("fileName").textContent = file
+      ? file.name + " · " + (file.size / 1024 / 1024).toFixed(1) + " MB"
+      : "PDF / Markdown / TXT，最大 20MB";
+  }
+
   async function uploadDocument() {
     const file = $("fileInput").files[0];
     if (!file) {
@@ -451,6 +635,7 @@
     try {
       await api("/api/v1/kbs/" + kbId + "/documents", { method: "POST", body: form });
       $("fileInput").value = "";
+      updateFileName();
       setStatus($("docMsg"), "已上传，等待解析…");
       await loadDocs();
       await pollDocuments(kbId);
@@ -476,6 +661,12 @@
       }
     }
     setStatus($("docMsg"), "处理时间较长，请稍后点刷新", "hint");
+  }
+
+  function showChatEmpty() {
+    const template = $("chatEmptyTemplate");
+    if (!template) return;
+    $("messages").replaceChildren(template.content.cloneNode(true));
   }
 
   function addMessage(role, text) {
@@ -557,6 +748,8 @@
     $("question").value = "";
     setStatus($("chatStatus"), "检索并生成中…");
     $("citations").innerHTML = "";
+    const empty = $("messages").querySelector(".chat-empty");
+    if (empty) empty.remove();
     addMessage("user", question);
     const bubble = addMessage("assistant", "");
 
@@ -606,7 +799,7 @@
 
   function newChat() {
     state.conversationId = null;
-    $("messages").innerHTML = "";
+    showChatEmpty();
     $("citations").innerHTML = "";
     setStatus($("chatStatus"), "");
   }
@@ -629,11 +822,41 @@
   $("kbSelect").addEventListener("change", async (event) => {
     state.kbId = event.target.value;
     localStorage.setItem("documind.kbId", state.kbId);
+    updateKbName();
     state.conversationId = null;
     newChat();
     await loadDocs();
   });
+  $("messages").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-question]");
+    if (!chip) return;
+    $("question").value = chip.dataset.question;
+    sendQuestion();
+  });
+  $("fileInput").addEventListener("change", updateFileName);
+  const dropZone = $("uploadZone");
+  ["dragenter", "dragover"].forEach((name) => {
+    dropZone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("dragging");
+    });
+  });
+  ["dragleave", "drop"].forEach((name) => {
+    dropZone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("dragging");
+    });
+  });
+  dropZone.addEventListener("drop", (event) => {
+    const files = event.dataTransfer.files;
+    if (!files || !files.length) return;
+    try {
+      $("fileInput").files = files;
+      updateFileName();
+    } catch (error) {}
+  });
 
+  showChatEmpty();
   boot();
 </script>
 </body>
