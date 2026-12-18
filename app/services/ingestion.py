@@ -4,10 +4,10 @@ import asyncio
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import structlog
-from sqlalchemy import delete
+from sqlalchemy import delete, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -94,20 +94,21 @@ async def _store_chunks(
 
     # Delete first so re-ingestion is idempotent.
     await session.execute(delete(Chunk).where(Chunk.document_id == document.id))
-    session.add_all(
-        [
-            Chunk(
-                document_id=document.id,
-                kb_id=document.kb_id,
-                chunk_index=index,
-                content=content,
-                content_tokens=to_search_text(content),
-                char_count=len(content),
-                embedding=embedding,
-            )
-            for index, (content, embedding) in enumerate(zip(chunks, embeddings, strict=True))
-        ]
-    )
+    rows = [
+        {
+            "id": uuid4(),
+            "document_id": document.id,
+            "kb_id": document.kb_id,
+            "chunk_index": index,
+            "content": content,
+            "content_tokens": to_search_text(content),
+            "char_count": len(content),
+            "embedding": embedding,
+        }
+        for index, (content, embedding) in enumerate(zip(chunks, embeddings, strict=True))
+    ]
+    if rows:
+        await session.execute(insert(Chunk), rows)
 
 
 async def _mark_failed(session: AsyncSession, document_id: UUID, exc: Exception) -> None:
