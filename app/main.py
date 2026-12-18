@@ -23,6 +23,7 @@ from app.core.logging import setup_logging
 from app.core.validation import validation_exception_handler
 from app.db.session import SessionLocal, engine
 from app.providers.embeddings import close_embedding_provider
+from app.providers.llm import close_chat_provider
 from app.providers.rerank import close_reranker
 
 logger = structlog.get_logger(__name__)
@@ -52,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if app.state.arq is not None:
             await app.state.arq.aclose()
         await app.state.redis.aclose()
+        await close_chat_provider()
         await close_reranker()
         await close_embedding_provider()
         await engine.dispose()
