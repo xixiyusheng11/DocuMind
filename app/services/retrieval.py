@@ -157,23 +157,30 @@ def _deserialize_hits(raw: str) -> list[SearchHit]:
     ]
 
 
+# (chunk_id, document_id, content, filename) — avoids loading 1024-dim embeddings.
+ChunkRow = tuple[UUID, UUID, str, str]
+
+
 async def _vector_search(
     session: AsyncSession, kb_id: UUID, query_vector: list[float], limit: int
-) -> list[tuple[Chunk, str]]:
+) -> list[ChunkRow]:
     stmt = (
-        select(Chunk, Document.filename)
+        select(Chunk.id, Chunk.document_id, Chunk.content, Document.filename)
         .join(Document, Document.id == Chunk.document_id)
         .where(Chunk.kb_id == kb_id)
         .order_by(Chunk.embedding.cosine_distance(query_vector))
         .limit(limit)
     )
     rows = (await session.execute(stmt)).all()
-    return [(chunk, filename) for chunk, filename in rows]
+    return [
+        (chunk_id, document_id, content, filename)
+        for chunk_id, document_id, content, filename in rows
+    ]
 
 
 async def _keyword_search(
     session: AsyncSession, kb_id: UUID, query: str, limit: int
-) -> list[tuple[Chunk, str]]:
+) -> list[ChunkRow]:
     tsquery_text = build_tsquery(query)
     if not tsquery_text:
         return []
@@ -181,47 +188,50 @@ async def _keyword_search(
     tsvector = func.to_tsvector("simple", Chunk.content_tokens)
     tsquery = func.to_tsquery("simple", tsquery_text)
     stmt = (
-        select(Chunk, Document.filename)
+        select(Chunk.id, Chunk.document_id, Chunk.content, Document.filename)
         .join(Document, Document.id == Chunk.document_id)
         .where(Chunk.kb_id == kb_id, tsvector.op("@@")(tsquery))
         .order_by(func.ts_rank_cd(tsvector, tsquery).desc())
         .limit(limit)
     )
     rows = (await session.execute(stmt)).all()
-    return [(chunk, filename) for chunk, filename in rows]
+    return [
+        (chunk_id, document_id, content, filename)
+        for chunk_id, document_id, content, filename in rows
+    ]
 
 
 def _fuse(
-    vector_rows: list[tuple[Chunk, str]],
-    keyword_rows: list[tuple[Chunk, str]],
+    vector_rows: list[ChunkRow],
+    keyword_rows: list[ChunkRow],
     limit: int,
 ) -> list[SearchHit]:
     scores = reciprocal_rank_scores(
         [
-            [chunk.id for chunk, _ in vector_rows],
-            [chunk.id for chunk, _ in keyword_rows],
+            [row[0] for row in vector_rows],
+            [row[0] for row in keyword_rows],
         ],
         settings.rrf_k,
     )
 
     hits: dict[UUID, SearchHit] = {}
-    for rank, (chunk, filename) in enumerate(vector_rows, start=1):
-        hits[chunk.id] = SearchHit(
-            chunk_id=chunk.id,
-            document_id=chunk.document_id,
+    for rank, (chunk_id, document_id, content, filename) in enumerate(vector_rows, start=1):
+        hits[chunk_id] = SearchHit(
+            chunk_id=chunk_id,
+            document_id=document_id,
             filename=filename,
-            content=chunk.content,
+            content=content,
             vector_rank=rank,
         )
-    for rank, (chunk, filename) in enumerate(keyword_rows, start=1):
-        if chunk.id in hits:
-            hits[chunk.id].keyword_rank = rank
+    for rank, (chunk_id, document_id, content, filename) in enumerate(keyword_rows, start=1):
+        if chunk_id in hits:
+            hits[chunk_id].keyword_rank = rank
         else:
-            hits[chunk.id] = SearchHit(
-                chunk_id=chunk.id,
-                document_id=chunk.document_id,
+            hits[chunk_id] = SearchHit(
+                chunk_id=chunk_id,
+                document_id=document_id,
                 filename=filename,
-                content=chunk.content,
+                content=content,
                 keyword_rank=rank,
             )
 
