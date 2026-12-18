@@ -2,7 +2,8 @@ from uuid import UUID
 
 import jwt
 import structlog
-from arq.connections import ArqRedis
+from arq import create_pool
+from arq.connections import ArqRedis, RedisSettings
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
@@ -21,13 +22,46 @@ logger = structlog.get_logger(__name__)
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def get_arq(request: Request) -> ArqRedis | None:
-    """Return the ARQ pool created at startup, or None if Redis is unavailable."""
-    return getattr(request.app.state, "arq", None)
+async def get_arq(request: Request) -> ArqRedis | None:
+    """Return the ARQ pool, lazily reconnecting if Redis was down at startup."""
+    pool = getattr(request.app.state, "arq", None)
+    if pool is not None:
+        return pool
+    try:
+        pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+    except Exception:
+        logger.warning("arq.pool_reconnect_failed", exc_info=True)
+        return None
+    request.app.state.arq = pool
+    return pool
 
 
 def get_redis(request: Request) -> Redis | None:
     return getattr(request.app.state, "redis", None)
+
+
+def ip_rate_limiter(scope: str, limit: int, window_seconds: int):
+    """Build a FastAPI dependency enforcing a per-client-IP sliding window."""
+
+    async def dependency(request: Request) -> None:
+        if not settings.rate_limit_enabled:
+            return
+        client = getattr(request.app.state, "redis", None)
+        if client is None:
+            return
+        host = request.client.host if request.client else "unknown"
+        try:
+            allowed = await check_rate_limit(
+                client, f"rl:ip:{scope}:{host}", limit, window_seconds
+            )
+        except Exception:
+            logger.warning("rate_limit.check_failed", scope=scope, exc_info=True)
+            return
+        if not allowed:
+            RATE_LIMITED.labels(scope=scope).inc()
+            raise RateLimitError("请求过于频繁，请稍后再试")
+
+    return dependency
 
 
 def rate_limiter(scope: str, limit: int, window_seconds: int):
