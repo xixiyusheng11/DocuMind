@@ -16,7 +16,7 @@ from app.core.exceptions import NotFoundError
 from app.core.metrics import CHAT_ABSTENTIONS, CHAT_COMPLETION, CHAT_FIRST_TOKEN
 from app.db.models import Conversation, Message, MessageRole
 from app.db.session import SessionLocal
-from app.providers.llm import DeepSeekChatProvider
+from app.providers.llm import get_chat_provider
 from app.services.retrieval import SearchHit, retrieve
 
 logger = structlog.get_logger(__name__)
@@ -108,15 +108,15 @@ async def get_or_create_conversation(
 async def get_recent_messages(
     session: AsyncSession, conversation_id: UUID, limit: int
 ) -> list[dict]:
-    result = await session.scalars(
-        select(Message)
+    result = await session.execute(
+        select(Message.role, Message.content)
         .where(Message.conversation_id == conversation_id)
         .order_by(Message.created_at.desc())
         .limit(limit)
     )
-    messages = list(result.all())
-    messages.reverse()
-    return [{"role": message.role.value, "content": message.content} for message in messages]
+    rows = list(result.all())
+    rows.reverse()
+    return [{"role": role.value, "content": content} for role, content in rows]
 
 
 async def stream_answer(
@@ -127,7 +127,7 @@ async def stream_answer(
     cache: Redis | None = None,
 ) -> AsyncIterator[str]:
     """Yield SSE frames; each frame is flushed to the client immediately."""
-    provider = DeepSeekChatProvider()
+    provider = get_chat_provider()
     started = time.perf_counter()
     yield sse_event("meta", {"conversation_id": str(conversation_id)})
 
@@ -232,5 +232,3 @@ async def stream_answer(
             "chat.stream_failed", conversation_id=str(conversation_id), error=str(exc)
         )
         yield sse_event("error", {"message": "回答生成失败，请稍后重试"})
-    finally:
-        await provider.aclose()
